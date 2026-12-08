@@ -302,6 +302,33 @@ test('it excludes scoped npm packages when namespace separator is percent-encode
   expect(invalidLicenses.forbidden.length).toEqual(0)
 })
 
+test('it excludes every package in a namespace from the license check', async () => {
+  const internalChange = (name: string): Change => ({
+    manifest: 'package.json',
+    change_type: 'added',
+    ecosystem: 'npm',
+    name: `@myorg/${name}`,
+    version: '1.0.0',
+    package_url: `pkg:npm/%40myorg/${name}@1.0.0`,
+    license: null,
+    source_repository_url: null,
+    scope: 'runtime',
+    vulnerabilities: []
+  })
+  const changes: Changes = [
+    internalChange('foo'),
+    internalChange('bar'),
+    npmChange,
+    rubyChange
+  ]
+  const invalidLicenses = await getInvalidLicenseChanges(changes, {
+    allow: ['BSD-3-Clause'],
+    licenseExclusions: ['pkg:npm/%40myorg/']
+  })
+  expect(invalidLicenses.unlicensed.length).toEqual(0)
+  expect(invalidLicenses.forbidden).toEqual([npmChange])
+})
+
 test('it does not fail when the packages dont have a valid PURL', async () => {
   const emptyPurlChange = pipChange
   emptyPurlChange.package_url = ''

@@ -1,5 +1,5 @@
 import {expect, test} from '@jest/globals'
-import {parsePURL, purlsMatch} from '../src/purl'
+import {parsePURL, purlMatchesPattern, purlsMatch} from '../src/purl'
 
 test('parsePURL returns an error if the purl does not start with "pkg:"', () => {
   const purl = 'not-a-purl'
@@ -246,4 +246,49 @@ test('purlsMatch is case-insensitive for GitHub Actions with file paths', () => 
     'pkg:githubactions/myorg/myworkflows/.github/workflows/general.yml'
   )
   expect(purlsMatch(a, b)).toBe(true)
+})
+
+test('purlMatchesPattern matches every package in a namespace-only pattern', () => {
+  const pattern = parsePURL('pkg:npm/%40myorg/')
+  expect(
+    purlMatchesPattern(pattern, parsePURL('pkg:npm/%40myorg/foo@1.0.0'))
+  ).toBe(true)
+  expect(purlMatchesPattern(pattern, parsePURL('pkg:npm/%40MyOrg%2Fbar'))).toBe(
+    true
+  )
+  expect(purlMatchesPattern(pattern, parsePURL('pkg:npm/%40other/foo'))).toBe(
+    false
+  )
+  expect(
+    purlMatchesPattern(pattern, parsePURL('pkg:npm/%40myorg-extra/foo'))
+  ).toBe(false)
+  expect(purlMatchesPattern(pattern, parsePURL('pkg:pypi/%40myorg/foo'))).toBe(
+    false
+  )
+})
+
+test('purlMatchesPattern matches GitHub Actions by owner', () => {
+  const pattern = parsePURL('pkg:githubactions/my-org/')
+  expect(
+    purlMatchesPattern(pattern, parsePURL('pkg:githubactions/my-org/repo@v1'))
+  ).toBe(true)
+  expect(
+    purlMatchesPattern(
+      pattern,
+      parsePURL('pkg:githubactions/my-org/repo/.github/workflows/ci.yml@v1')
+    )
+  ).toBe(true)
+  expect(
+    purlMatchesPattern(pattern, parsePURL('pkg:githubactions/other/repo@v1'))
+  ).toBe(false)
+})
+
+test('purlMatchesPattern still requires an exact match when a name is given', () => {
+  const pattern = parsePURL('pkg:npm/%40myorg/foo')
+  expect(
+    purlMatchesPattern(pattern, parsePURL('pkg:npm/%40myorg/foo@2.0.0'))
+  ).toBe(true)
+  expect(
+    purlMatchesPattern(pattern, parsePURL('pkg:npm/%40myorg/foobar'))
+  ).toBe(false)
 })

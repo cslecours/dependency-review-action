@@ -54,12 +54,6 @@ const PackageURLString = z.string().superRefine((value, context) => {
       message: `Error parsing package-url: ${purl.error}`
     })
   }
-  if (!purl.name) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: `Error parsing package-url: name is required`
-    })
-  }
 })
 
 export const ChangeSchema = z.object({

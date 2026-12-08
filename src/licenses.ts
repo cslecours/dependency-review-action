@@ -1,6 +1,6 @@
 import {Change, Changes} from './schemas'
 import {octokitClient} from './utils'
-import {parsePURL, PackageURL, purlsMatch} from './purl'
+import {parsePURL, PackageURL, purlMatchesPattern} from './purl'
 import * as spdx from './spdx'
 
 /**
@@ -181,7 +181,7 @@ async function groupChanges(
       // If it doesn't, we want to keep it and therefore return true
       if (
         licenseExclusions.findIndex(exclusion =>
-          purlsMatch(exclusion, changeAsPackageURL)
+          purlMatchesPattern(exclusion, changeAsPackageURL)
         ) !== -1
       ) {
         return false

@@ -248,6 +248,14 @@ allow-dependencies-licenses:
   - 'pkg:pypi/requests'
 ```
 
+To exclude every package in a namespace, such as your organization's private npm scope or its GitHub Actions, give the namespace with a trailing `/` and no package name:
+
+```yaml
+allow-dependencies-licenses:
+  - 'pkg:npm/%40myorg/'
+  - 'pkg:githubactions/myorg/'
+```
+
 ## Only check for vulnerabilities
 
 To only do the vulnerability check you can use the `license-check` to disable the license compatibility check (which is done by default).

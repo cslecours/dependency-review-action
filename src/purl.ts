@@ -95,3 +95,20 @@ export function purlsMatch(a: PackageURL, b: PackageURL): boolean {
   }
   return fullName(a)?.toLowerCase() === fullName(b)?.toLowerCase()
 }
+
+// Checks whether a package matches a PURL pattern. A pattern with a namespace
+// but no name (e.g. 'pkg:npm/%40myorg/') matches every package in that
+// namespace; any other pattern must match the package exactly (see purlsMatch).
+export function purlMatchesPattern(
+  pattern: PackageURL,
+  purl: PackageURL
+): boolean {
+  if (pattern.namespace && !pattern.name) {
+    if (pattern.type.toLowerCase() !== purl.type.toLowerCase()) {
+      return false
+    }
+    const prefix = `${pattern.namespace.toLowerCase()}/`
+    return fullName(purl)?.toLowerCase().startsWith(prefix) ?? false
+  }
+  return purlsMatch(pattern, purl)
+}

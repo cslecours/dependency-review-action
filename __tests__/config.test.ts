@@ -66,11 +66,10 @@ test('it raises an error when an invalid package-url is used for allow-dependenc
   await expect(readConfig()).rejects.toThrow(`Error parsing package-url`)
 })
 
-test('it raises an error when a nameless package-url is used for allow-dependencies-licenses', async () => {
+test('it accepts a namespace-only package-url for allow-dependencies-licenses', async () => {
   setInput('allow-dependencies-licenses', 'pkg:npm/@namespace/')
-  await expect(readConfig()).rejects.toThrow(
-    `Error parsing package-url: name is required`
-  )
+  const config = await readConfig()
+  expect(config.allow_dependencies_licenses).toEqual(['pkg:npm/@namespace/'])
 })
 
 test('it raises an error when an invalid package-url is used for deny-packages', async () => {
